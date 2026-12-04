@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book Cover Maker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f2f0ec;color:#222}
+main{display:flex;flex-wrap:wrap;gap:20px;padding:16px;max-width:1100px;margin:auto}
+h1{font-size:1.4rem;margin:0 0 8px}
+#panel{flex:1 1 320px;min-width:0}
+#preview{flex:1 1 320px;min-width:0;text-align:center}
+canvas{max-width:100%;max-height:85vh;box-shadow:0 6px 24px #0004;touch-action:none;cursor:move}
+fieldset{border:1px solid #ccc;border-radius:8px;background:#fff;margin:0 0 12px;padding:10px}
+label{display:block;font-size:.85rem;margin:6px 0 2px}
+input,select,textarea,button{font:inherit;max-width:100%}
+textarea,select,input[type=range],input[type=file]{width:100%}
+button{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#fff;cursor:pointer;margin:2px}
+</style>
+</head>
+<body>
+<main>
+<section id="panel">
+<h1>Book Cover Maker</h1>
+<fieldset><legend>Cover</legend>
+<label for="size">Size</label>
+<select id="size">
+<option value="1600x2560">eBook (1600 × 2560)</option>
+<option value="1800x2700">6 × 9 in front cover, 300 dpi</option>
+<option value="1500x2400">5 × 8 in front cover, 300 dpi</option>
+<option value="2480x3508">A4, 300 dpi</option>
+</select>
+<label for="image">Upload image (artwork, or a design that already has wording)</label>
+<input id="image" type="file" accept="image/*">
+<label for="fit">Image fit</label>
+<select id="fit"><option value="cover">Fill the cover (may crop)</option><option value="contain">Show the whole image</option></select>
+<label for="bg">Background colour</label><input id="bg" type="color" value="#1f2a44">
+<label><input id="mono" type="checkbox"> Black and white (whole cover)</label>
+<label for="shade">Darken image</label><input id="shade" type="range" min="0" max="80" value="0">
+</fieldset>
+<fieldset><legend>Text</legend>
+<label for="which">Editing</label>
+<select id="which"></select>
+<label for="text">Wording (leave empty to hide)</label>
+<textarea id="text" rows="3"></textarea>
+<label for="file">Or load a script from a .txt file</label>
+<input id="file" type="file" accept=".txt,text/plain">
+<label for="font">Font</label>
+<select id="font">
+<option>Playfair Display</option><option>Cormorant Garamond</option><option>Merriweather</option><option>Libre Baskerville</option><option>Cinzel</option><option>Oswald</option><option>Bebas Neue</option><option>Montserrat</option><option>Dancing Script</option><option>Great Vibes</option><option>Pacifico</option><option>Caveat</option><option>Special Elite</option><option>Creepster</option><option>Georgia</option><option>Times New Roman</option><option>Arial</option><option>Courier New</option>
+</select>
+<label for="fontfile">Or upload your own font (.ttf, .otf, .woff)</label>
+<input id="fontfile" type="file" accept=".ttf,.otf,.woff,.woff2">
+<label for="fs">Text size</label><input id="fs" type="range" min="1" max="20" step="0.5">
+<label for="y">Vertical position (or drag on the cover)</label><input id="y" type="range" min="0" max="100">
+<label for="x">Horizontal position</label><input id="x" type="range" min="0" max="100">
+<label for="color">Text colour</label><input id="color" type="color">
+<label><input id="bold" type="checkbox"> Bold</label>
+<label><input id="shadow" type="checkbox"> Shadow</label>
+<label><input id="italic" type="checkbox"> Italic</label>
+<label><input id="caps" type="checkbox"> ALL CAPITALS</label>
+<label><input id="outline" type="checkbox"> Outline</label>
+<label for="outcolor">Outline colour</label><input id="outcolor" type="color">
+<label for="space">Letter spacing (not supported in some browsers)</label><input id="space" type="range" min="0" max="50">
+</fieldset>
+<button id="png">Download PNG</button><button id="jpg">Download JPG</button>
+<p id="msg" role="status"></p>
+</section>
+<section id="preview"><canvas id="c" aria-label="Cover preview"></canvas></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const c = $('c'), g = c.getContext('2d');
+const layer = (name, text, fs, y, font, bold) => ({name, text, fs, x:50, y, font, color:'#ffffff', bold, shadow:true, italic:false, caps:false, outline:false, outcolor:'#000000', space:0});
+const layers = [
+  layer('Title','Your Book Title',11,18,'Playfair Display',true),
+  layer('Subtitle','A subtitle goes here',5,36,'Dancing Script',false),
+  layer('Author','Author Name',5,90,'Oswald',false),
+  layer('Extra text / script','',3.5,60,'Georgia',false)
+];
+const keys = ['text','font','fs','x','y','color','bold','shadow','italic','caps','outline','outcolor','space'];
+let current = 0, img = null;
+layers.forEach((l,i) => $('which').add(new Option(l.name, i)));
+
+function load(){
+  const l = layers[current];
+  keys.forEach(k => $(k)[$(k).type === 'checkbox' ? 'checked' : 'value'] = l[k]);
+}
+// Wrap each typed line so it stays inside the cover
+function wrap(text, max){
+  const out = [];
+  for (const para of text.split(/\r?\n/)){
+    let line = '';
+    for (const word of para.split(' ')){
+      const next = line ? line + ' ' + word : word;
+      if (line && g.measureText(next).width > max){ out.push(line); line = word; }
+      else line = next;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function draw(){
+  const [w,h] = $('size').value.split('x').map(Number);
+  if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  g.fillStyle = $('bg').value; g.fillRect(0,0,w,h);
+  if (img){
+    const pick = $('fit').value === 'cover' ? Math.max : Math.min;
+    const s = pick(w/img.width, h/img.height);
+    g.drawImage(img, (w-img.width*s)/2, (h-img.height*s)/2, img.width*s, img.height*s);
+  }
+  g.fillStyle = `rgba(0,0,0,${$('shade').value/100})`; g.fillRect(0,0,w,h);
+  for (const l of layers){
+    if (!l.text.trim()) continue;
+    const px = l.fs/100*w;
+    g.save();
+    g.font = `${l.italic?'italic ':''}${l.bold?700:400} ${px}px "${l.font}", serif`;
+    g.letterSpacing = px*l.space/100 + 'px';
+    g.fillStyle = l.color; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (l.shadow){ g.shadowColor = '#000a'; g.shadowBlur = px*.15; g.shadowOffsetY = px*.05; }
+    const lines = wrap(l.caps ? l.text.toUpperCase() : l.text, w*.9);
+    lines.forEach((t,i) => {
+      const tx = l.x/100*w, ty = l.y/100*h + (i-(lines.length-1)/2)*px*1.2;
+      if (l.outline){ g.strokeStyle = l.outcolor; g.lineWidth = px*.1; g.lineJoin = 'round'; g.strokeText(t,tx,ty); g.shadowColor = 'transparent'; }
+      g.fillText(t,tx,ty);
+      if (l.shadow) g.shadowColor = '#000a';
+    });
+    g.restore();
+  }
+  if ($('mono').checked){ // removes all colour, in preview and download
+    g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000'; g.fillRect(0,0,w,h); g.restore();
+  }
+}
+async function refresh(){
+  draw();
+  const l = layers[current];
+  try { await document.fonts.load(`${l.italic?'italic ':''}${l.bold?700:400} 40px "${l.font}"`); } catch {}
+  draw();
+}
+keys.forEach(k => $(k).addEventListener('input', () => {
+  const el = $(k);
+  layers[current][k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
+  refresh();
+}));
+$('which').onchange = e => { current = +e.target.value; load(); };
+['size','fit','bg','mono','shade'].forEach(id => $(id).addEventListener('input', draw));
+$('image').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const i = new Image(), url = URL.createObjectURL(f);
+  i.onload = () => {
+    img = i; URL.revokeObjectURL(url);
+    $('msg').textContent = 'Image loaded. If it already has wording, clear the text boxes you do not need.';
+    draw();
+  };
+  i.onerror = () => $('msg').textContent = 'That image could not be opened. Try a JPG or PNG.';
+  i.src = url;
+};
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  layers[current].text = await f.text(); load(); refresh();
+};
+$('fontfile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const name = f.name.replace(/\.[^.]+$/,'').replace(/["\\]/g,'');
+  try {
+    const face = new FontFace(name, await f.arrayBuffer());
+    await face.load(); document.fonts.add(face);
+    $('font').add(new Option(name)); layers[current].font = name; load(); draw();
+  } catch { $('msg').textContent = 'That font could not be opened.'; }
+};
+let dragging = false;
+function move(e){
+  const r = c.getBoundingClientRect();
+  const pct = v => Math.round(Math.min(100, Math.max(0, v*100)));
+  layers[current].x = pct((e.clientX-r.left)/r.width);
+  layers[current].y = pct((e.clientY-r.top)/r.height);
+  load(); draw();
+}
+c.onpointerdown = e => { dragging = true; c.setPointerCapture(e.pointerId); move(e); };
+c.onpointermove = e => { if (dragging) move(e); };
+c.onpointerup = c.onpointercancel = () => dragging = false;
+function save(type, ext){
+  draw();
+  c.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = 'book-cover.' + ext; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, type, .95);
+}
+$('png').onclick = () => save('image/png','png');
+$('jpg').onclick = () => save('image/jpeg','jpg');
+load(); refresh();
+document.fonts.ready.then(draw);
+// Load every built-in font used by the starting text
+Promise.allSettled(layers.map(l => document.fonts.load(`${l.italic?'italic ':''}${l.bold?700:400} 40px "${l.font}"`))).then(draw);
+</script>
+</body>
+</html>
