@@ -179,7 +179,7 @@ function useBookWords(){
   applyDesign();
   $('msg').textContent='Your wording has been added. You can now edit the text or upload cover artwork.';
 }
-\nfunction draw(){
+function draw(){
   const [w,h] = $('size').value.split('x').map(Number);
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   g.fillStyle = $('bg').value; g.fillRect(0,0,w,h);
