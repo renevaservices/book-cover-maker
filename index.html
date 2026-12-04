@@ -37,6 +37,13 @@ button{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#fff;
 <main>
 <section id="panel">
 <h1>Book Cover Maker</h1>
+<fieldset><legend>Create a cover from words</legend>
+<label for="designStyle">Choose a design</label>
+<select id="designStyle"><option value="classic">Classic literary</option><option value="modern">Modern minimal</option><option value="mystery">Mystery / thriller</option><option value="romance">Romance</option><option value="kids">Children's book</option><option value="nonfiction">Non-fiction</option></select>
+<label for="accent">Decorative colour</label><input id="accent" type="color" value="#c69b55">
+<button id="applyDesign" type="button">Create cover design</button>
+<p style="font-size:.8rem;color:#666">No AI needed. Enter your title, subtitle and author below, then choose a design. Or upload your own image.</p>
+</fieldset>
 <fieldset><legend>Cover</legend>
 <label for="size">Size</label>
 <select id="size">
@@ -94,6 +101,7 @@ const layers = [
   layer('Extra text / script','',3.5,60,'Georgia',false)
 ];
 const keys = ['text','font','fs','x','y','color','bold','shadow','italic','caps','outline','outcolor','space'];
+let designApplied=false;
 let current = 0, img = null;
 layers.forEach((l,i) => $('which').add(new Option(l.name, i)));
 
@@ -115,10 +123,40 @@ function wrap(text, max){
   }
   return out;
 }
+function applyDesign(){
+ const s=$('designStyle').value, a=$('accent').value;
+ const cfg={
+ classic:['#eee5d4','Playfair Display','#29251f',24,43,89,12],
+ modern:['#f2f2ef','Montserrat','#202a31',30,48,90,10],
+ mystery:['#111925','Cinzel','#ffffff',26,44,90,13],
+ romance:['#f5e5e2','Cormorant Garamond','#633d48',26,45,90,13],
+ kids:['#d8eff5','Montserrat','#24475b',25,45,89,12],
+ nonfiction:['#142b43','Oswald','#ffffff',29,47,90,11]
+ }[s];
+ $('bg').value=cfg[0];
+ Object.assign(layers[0],{fs:cfg[6],x:50,y:cfg[3],font:cfg[1],color:cfg[2],bold:true,shadow:s==='mystery'||s==='nonfiction'});
+ Object.assign(layers[1],{fs:5,x:50,y:cfg[4],font:'Cormorant Garamond',color:cfg[2],bold:false,shadow:false});
+ Object.assign(layers[2],{fs:5,x:50,y:cfg[5],font:'Oswald',color:cfg[2],bold:true,shadow:false});
+ layers[3].color=a; current=0; $('which').value='0'; load(); designApplied=true; refresh();
+ $('msg').textContent='Design created. Edit the wording and download your cover.';
+}
 function draw(){
   const [w,h] = $('size').value.split('x').map(Number);
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   g.fillStyle = $('bg').value; g.fillRect(0,0,w,h);
+  if(!img){
+    const s=$('designStyle').value,a=$('accent').value;
+    const grad=g.createLinearGradient(0,0,w,h);
+    const colors={classic:['#f1eadb','#d8c8aa'],modern:['#f4f2ed','#d9e0e4'],mystery:['#10151f','#303b4a'],romance:['#f7e7e5','#d9b7b3'],kids:['#d8eff5','#9ccbdc'],nonfiction:['#142b43','#31516b']}[s];
+    grad.addColorStop(0,colors[0]);grad.addColorStop(1,colors[1]);g.fillStyle=grad;g.fillRect(0,0,w,h);
+    g.save();g.strokeStyle=a;g.fillStyle=a;g.globalAlpha=.35;
+    if(s==='classic'||s==='romance'){g.lineWidth=w*.004;g.strokeRect(w*.07,h*.05,w*.86,h*.9);g.lineWidth=w*.0015;g.strokeRect(w*.085,h*.065,w*.83,h*.87);}
+    else if(s==='modern'){g.beginPath();g.arc(w*.83,h*.17,w*.22,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(0,h*.8);g.lineTo(w,h*.62);g.lineTo(w,h);g.lineTo(0,h);g.fill();}
+    else if(s==='mystery'){g.lineWidth=w*.012;for(let n=0;n<7;n++){g.beginPath();g.moveTo(w*(.1+n*.14),0);g.lineTo(w*(.1+n*.14),h);g.stroke();}}
+    else if(s==='kids'){for(let n=0;n<18;n++){g.beginPath();g.arc(w*((n*37%91)/100),h*((n*23%91)/100),w*.025,0,Math.PI*2);g.fill();}}
+    else {g.lineWidth=w*.001;for(let x=w*.08;x<w*.95;x+=w*.06){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}for(let y=h*.05;y<h;y+=h*.05){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}}
+    g.restore();
+  }
   if (img){
     const pick = $('fit').value === 'cover' ? Math.max : Math.min;
     const s = pick(w/img.width, h/img.height);
@@ -158,6 +196,9 @@ keys.forEach(k => $(k).addEventListener('input', () => {
   refresh();
 }));
 $('which').onchange = e => { current = +e.target.value; load(); };
+$('applyDesign').onclick=applyDesign;
+$('designStyle').onchange=()=>{if(designApplied)applyDesign();else draw();};
+$('accent').oninput=()=>{if(designApplied)layers[3].color=$('accent').value;draw();};
 ['size','fit','bg','mono','shade'].forEach(id => $(id).addEventListener('input', draw));
 $('image').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
