@@ -235,7 +235,8 @@ keys.forEach(k => $(k).addEventListener('input', () => {
   refresh();
 }));
 $('which').onchange = e => { current = +e.target.value; load(); };
-$('useWords').addEventListener('click', () => { try { useBookWords(); } catch (error) { console.error('Book wording error:', error); $('msg').textContent = 'Could not use the wording: ' + (error && error.message ? error.message : 'Please try again.'); } });\n$('applyDesign').addEventListener('click', () => { try { applyDesign(); } catch (error) { console.error('Cover design error:', error); $('msg').textContent = 'The design could not be created: ' + (error && error.message ? error.message : 'Please refresh and try again.'); } });
+$('useWords').addEventListener('click', () => { try { useBookWords(); } catch (error) { console.error('Book wording error:', error); $('msg').textContent = 'Could not use the wording: ' + (error && error.message ? error.message : 'Please try again.'); } });
+$('applyDesign').addEventListener('click', () => { try { applyDesign(); } catch (error) { console.error('Cover design error:', error); $('msg').textContent = 'The design could not be created: ' + (error && error.message ? error.message : 'Please refresh and try again.'); } });
 $('designStyle').onchange=()=>{if(designApplied)applyDesign();else draw();};
 $('accent').oninput=()=>{if(designApplied)layers[3].color=$('accent').value;draw();};
 ['size','fit','bg','mono','shade'].forEach(id => $(id).addEventListener('input', draw));
