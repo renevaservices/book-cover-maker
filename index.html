@@ -150,13 +150,13 @@ function applyDesign(){
 function useBookWords(){
   const raw = $('bookWords').value.trim();
   if(!raw){ $('msg').textContent='Please paste your book title and any other wording first.'; return; }
-  const lines = raw.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+  const lines = raw.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
   let title='', subtitle='', author='', description='';
-  const labelled = lines.some(v=>/^(title|subtitle|author|by|description|blurb)\\s*:/i.test(v));
+  const labelled = lines.some(v=>/^(title|subtitle|author|by|description|blurb)\s*:/i.test(v));
   if(labelled){
     const desc=[];
     for(const line of lines){
-      const m=line.match(/^(title|subtitle|author|by|description|blurb)\\s*:\\s*(.*)$/i);
+      const m=line.match(/^(title|subtitle|author|by|description|blurb)\s*:\s*(.*)$/i);
       if(!m){desc.push(line);continue;}
       const key=m[1].toLowerCase(), value=m[2].trim();
       if(key==='title') title=value;
