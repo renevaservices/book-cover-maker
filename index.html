@@ -60,6 +60,8 @@ button{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#fff;
 </select>
 <label for="image">Upload cover artwork or an example image</label>
 <input id="image" type="file" accept="image/*">
+<button id="shelterArt" type="button">Add dog shelter illustration</button>
+<p style="font-size:.8rem;color:#666">Or use a built-in black-and-white dog shelter drawing.</p>
 <label for="fit">Image fit</label>
 <select id="fit"><option value="cover">Fill the cover (may crop)</option><option value="contain">Show the whole image</option></select>
 <label for="bg">Background colour</label><input id="bg" type="color" value="#1f2a44">
@@ -179,6 +181,38 @@ function useBookWords(){
   applyDesign();
   $('msg').textContent='Your wording has been added. You can now edit the text or upload cover artwork.';
 }
+function makeShelterArt(){
+  const art=document.createElement('canvas'); art.width=900; art.height=1440;
+  const p=art.getContext('2d'), w=art.width, h=art.height;
+  p.fillStyle='#e8e8e8'; p.fillRect(0,0,w,h);
+  const sky=p.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#f7f7f7'); sky.addColorStop(1,'#bdbdbd'); p.fillStyle=sky; p.fillRect(0,0,w,h);
+  p.fillStyle='#777'; p.fillRect(75,390,750,660);
+  p.fillStyle='#333'; p.beginPath(); p.moveTo(35,410); p.lineTo(450,170); p.lineTo(865,410); p.closePath(); p.fill();
+  p.fillStyle='#d8d8d8'; p.fillRect(130,475,640,500);
+  p.fillStyle='#555'; p.fillRect(175,540,245,390); p.fillRect(480,540,245,390);
+  p.strokeStyle='#222'; p.lineWidth=14;
+  for(let x=195;x<410;x+=42){p.beginPath();p.moveTo(x,550);p.lineTo(x,925);p.stroke();}
+  for(let x=500;x<715;x+=42){p.beginPath();p.moveTo(x,550);p.lineTo(x,925);p.stroke();}
+  p.fillStyle='#444'; p.fillRect(0,1040,w,400);
+  p.strokeStyle='#f2f2f2'; p.lineWidth=9;
+  for(let x=0;x<w;x+=85){p.beginPath();p.moveTo(x,1035);p.lineTo(x,1440);p.stroke();}
+  for(let y=1080;y<1440;y+=85){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}
+  function dog(x,y,scale){
+    p.save();p.translate(x,y);p.scale(scale,scale);p.fillStyle='#171717';
+    p.beginPath();p.ellipse(0,0,105,65,0,0,Math.PI*2);p.fill();
+    p.beginPath();p.arc(88,-43,49,0,Math.PI*2);p.fill();
+    p.beginPath();p.moveTo(58,-75);p.lineTo(45,-145);p.lineTo(92,-91);p.fill();
+    p.beginPath();p.moveTo(105,-78);p.lineTo(148,-126);p.lineTo(137,-57);p.fill();
+    p.fillRect(-70,35,27,95);p.fillRect(35,35,27,95);
+    p.beginPath();p.moveTo(-100,-15);p.quadraticCurveTo(-175,-80,-155,-120);p.lineWidth=18;p.strokeStyle='#171717';p.stroke();
+    p.fillStyle='#f5f5f5';p.beginPath();p.arc(105,-52,7,0,Math.PI*2);p.fill();
+    p.restore();
+  }
+  dog(255,1195,1.05); dog(630,1245,.78);
+  p.fillStyle='#222'; p.font='bold 42px Georgia'; p.textAlign='center'; p.fillText('A PLACE FOR',450,135); p.fillText('SECOND CHANCES',450,185);
+  p.strokeStyle='#fff';p.lineWidth=5;p.strokeRect(28,28,844,1384);
+  return art;
+}
 function draw(){
   const [w,h] = $('size').value.split('x').map(Number);
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
@@ -240,6 +274,7 @@ $('applyDesign').addEventListener('click', () => { try { applyDesign(); } catch 
 $('designStyle').onchange=()=>{if(designApplied)applyDesign();else draw();};
 $('accent').oninput=()=>{if(designApplied)layers[3].color=$('accent').value;draw();};
 ['size','fit','bg','mono','shade'].forEach(id => $(id).addEventListener('input', draw));
+$('shelterArt').onclick = () => { img=makeShelterArt(); $('msg').textContent='Built-in dog shelter illustration added. Your cover text will appear over it.'; draw(); };
 $('image').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const i = new Image(), url = URL.createObjectURL(f);
