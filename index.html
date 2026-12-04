@@ -44,6 +44,12 @@ button{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#fff;
 <button id="applyDesign" type="button">Create cover design</button>
 <p style="font-size:.8rem;color:#666">No AI needed. Enter your title, subtitle and author below, then choose a design. Or upload your own image.</p>
 </fieldset>
+<fieldset><legend>Paste your book details</legend>
+<label for="bookWords">Paste your wording here</label>
+<textarea id="bookWords" rows="7" placeholder="The Dog Shelter&#10;A story of hope and second chances&#10;By Rene Labuschagne&#10;&#10;A short description can go here."></textarea>
+<p style="font-size:.8rem;color:#666">Put the title on the first line, subtitle on the second, author on the third, and an optional short description below.</p>
+<button id="useWords" type="button">Use my words to create the cover</button>
+</fieldset>
 <fieldset><legend>Cover</legend>
 <label for="size">Size</label>
 <select id="size">
@@ -52,7 +58,7 @@ button{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#fff;
 <option value="1500x2400">5 × 8 in front cover, 300 dpi</option>
 <option value="2480x3508">A4, 300 dpi</option>
 </select>
-<label for="image">Upload image (artwork, or a design that already has wording)</label>
+<label for="image">Upload cover artwork or an example image</label>
 <input id="image" type="file" accept="image/*">
 <label for="fit">Image fit</label>
 <select id="fit"><option value="cover">Fill the cover (may crop)</option><option value="contain">Show the whole image</option></select>
@@ -140,7 +146,40 @@ function applyDesign(){
  layers[3].color=a; current=0; $('which').value='0'; load(); designApplied=true; refresh();
  $('msg').textContent='Design created. Edit the wording and download your cover.';
 }
-function draw(){
+
+function useBookWords(){
+  const raw = $('bookWords').value.trim();
+  if(!raw){ $('msg').textContent='Please paste your book title and any other wording first.'; return; }
+  const lines = raw.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+  let title='', subtitle='', author='', description='';
+  const labelled = lines.some(v=>/^(title|subtitle|author|by|description|blurb)\\s*:/i.test(v));
+  if(labelled){
+    const desc=[];
+    for(const line of lines){
+      const m=line.match(/^(title|subtitle|author|by|description|blurb)\\s*:\\s*(.*)$/i);
+      if(!m){desc.push(line);continue;}
+      const key=m[1].toLowerCase(), value=m[2].trim();
+      if(key==='title') title=value;
+      else if(key==='subtitle') subtitle=value;
+      else if(key==='author'||key==='by') author=value;
+      else if(value) desc.push(value);
+    }
+    description=desc.join(' ');
+  } else {
+    title=lines[0]||'';
+    subtitle=lines[1]||'';
+    author=lines[2]||'';
+    description=lines.slice(3).join(' ');
+  }
+  if(!title){ $('msg').textContent='Please include a title. You can write it as “Title: The Dog Shelter”.'; return; }
+  layers[0].text=title;
+  layers[1].text=subtitle;
+  layers[2].text=author;
+  layers[3].text=description;
+  applyDesign();
+  $('msg').textContent='Your wording has been added. You can now edit the text or upload cover artwork.';
+}
+\nfunction draw(){
   const [w,h] = $('size').value.split('x').map(Number);
   if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
   g.fillStyle = $('bg').value; g.fillRect(0,0,w,h);
@@ -196,7 +235,7 @@ keys.forEach(k => $(k).addEventListener('input', () => {
   refresh();
 }));
 $('which').onchange = e => { current = +e.target.value; load(); };
-$('applyDesign').addEventListener('click', () => { try { applyDesign(); } catch (error) { console.error('Cover design error:', error); $('msg').textContent = 'The design could not be created: ' + (error && error.message ? error.message : 'Please refresh and try again.'); } });
+$('useWords').addEventListener('click', () => { try { useBookWords(); } catch (error) { console.error('Book wording error:', error); $('msg').textContent = 'Could not use the wording: ' + (error && error.message ? error.message : 'Please try again.'); } });\n$('applyDesign').addEventListener('click', () => { try { applyDesign(); } catch (error) { console.error('Cover design error:', error); $('msg').textContent = 'The design could not be created: ' + (error && error.message ? error.message : 'Please refresh and try again.'); } });
 $('designStyle').onchange=()=>{if(designApplied)applyDesign();else draw();};
 $('accent').oninput=()=>{if(designApplied)layers[3].color=$('accent').value;draw();};
 ['size','fit','bg','mono','shade'].forEach(id => $(id).addEventListener('input', draw));
@@ -205,7 +244,7 @@ $('image').onchange = e => {
   const i = new Image(), url = URL.createObjectURL(f);
   i.onload = () => {
     img = i; URL.revokeObjectURL(url);
-    $('msg').textContent = 'Image loaded. If it already has wording, clear the text boxes you do not need.';
+    $('msg').textContent = 'Image loaded as your cover artwork. Your book wording will be placed over it.';
     draw();
   };
   i.onerror = () => $('msg').textContent = 'That image could not be opened. Try a JPG or PNG.';
